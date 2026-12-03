@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>蛋小黄的拼图大挑战</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #fff6e0, #ffeeda);
+            padding: 24px;
+        }
+        .container {
+            max-width: 1700px;
+            margin: 0 auto;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap:12px;
+        }
+        .egg-icon {
+            width:44px;
+            height:44px;
+            background:#ffd343;
+            border-radius:50%;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            font-weight:bold;
+            font-size:22px;
+        }
+        .header-title h1 {
+            font-size:28px;
+            color:#443322;
+        }
+        .header-title p {
+            color:#887766;
+            font-size:14px;
+            margin-top:4px;
+        }
+        .header-right {
+            background:#fff;
+            padding:8px 18px;
+            border-radius:999px;
+            box-shadow:0 2px 6px #00000010;
+            font-size:16px;
+            color:#555;
+        }
+        .main-wrap {
+            display: grid;
+            grid-template-columns: 70% 28%;
+            gap:24px;
+        }
+        /* 拼图区域：这里放整张蛋仔底图！ */
+        .puzzle-card {
+            background:#ffffff;
+            border-radius:16px;
+            padding:20px;
+            box-shadow:0 3px 12px #0000000f;
+            position:relative;
+        }
+        .puzzle-top-desc {
+            font-size:15px;
+            color:#776655;
+            margin-bottom:16px;
+        }
+        .puzzle-wrap{
+            position:relative;
+            width:100%;
+            aspect-ratio:10 / 6;
+            /* 稳定蛋仔图链接 */
+            background:url("https://nie.res.netease.com/r/pic/20250715/f7cc9d5a-6c87-4871-9792-039aedfc0b70.jpg") center/cover;
+            border-radius:8px;
+            overflow:hidden;
+        }
+        .puzzle-grid {
+            display:grid;
+            grid-template-columns: repeat(10, 1fr);
+            grid-template-rows: repeat(6, 1fr);
+            gap:8px;
+            width:100%;
+            height:100%;
+            padding:4px;
+        }
+        .puzzle-item {
+            border:1px dashed #e2d4bc;
+            border-radius:8px;
+            transition: all 0.35s ease;
+            position:relative;
+            overflow:hidden;
+        }
+        /* 蒙版：盖住图片，解锁后透明 */
+        .puzzle-item::after{
+            content:"";
+            position:absolute;
+            inset:0;
+            background:#fff6e4;
+            transition:0.3s;
+        }
+        .puzzle-item.unlock::after{
+            opacity:0;
+        }
+        .puzzle-item.unlock {
+            box-shadow:inset 0 0 0 2px #ffcc44;
+            border-color:#ffcc44;
+        }
+        .progress-line {
+            margin-top:16px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+        }
+        .progress-bar-bg {
+            flex:1;
+            height:8px;
+            background:#f0e7d5;
+            border-radius:99px;
+            overflow:hidden;
+            margin-right:12px;
+        }
+        .progress-bar-fill {
+            height:100%;
+            background:#ffd040;
+            width:0%;
+            transition:width 0.3s;
+        }
+        .progress-text {
+            font-size:14px;
+            color:#665544;
+        }
+        /* 右侧面板 */
+        .right-col {
+            display:flex;
+            flex-direction:column;
+            gap:16px;
+        }
+        .panel-card {
+            background:#fff;
+            border-radius:16px;
+            padding:20px;
+            box-shadow:0 3px 12px #0000000f;
+        }
+        .panel-title {
+            font-size:16px;
+            color:#443322;
+            margin-bottom:14px;
+        }
+        .timer-num {
+            font-size:56px;
+            color:#ffaa00;
+            font-weight:bold;
+            line-height:1;
+            margin-bottom:16px;
+        }
+        .input-name {
+            width:100%;
+            padding:12px 14px;
+            border:1px solid #e6d8c2;
+            border-radius:10px;
+            font-size:16px;
+            margin-bottom:10px;
+        }
+        .btn-start {
+            width:100%;
+            padding:12px;
+            background:#ffdd66;
+            border:none;
+            border-radius:10px;
+            color:#443300;
+            font-weight:bold;
+            font-size:16px;
+            cursor:pointer;
+            margin-bottom:10px;
+        }
+        .btn-start:disabled{
+            background:#cccccc;
+            cursor:not-allowed;
+        }
+        .btn-submit {
+            width:100%;
+            padding:14px;
+            background:linear-gradient(90deg,#ffd333,#ffb800);
+            border:none;
+            border-radius:10px;
+            color:#443300;
+            font-weight:bold;
+            font-size:17px;
+            cursor:pointer;
+        }
+        .btn-submit:disabled{
+            background:#ddd;
+            cursor:not-allowed;
+        }
+        .tip-red {
+            color:#e63939;
+            font-size:13px;
+            margin-top:10px;
+        }
+        .rank-empty {
+            text-align:center;
+            color:#998877;
+            padding:20px 0;
+        }
+        .rank-item {
+            padding:10px 0;
+            border-bottom:1px solid #f3ece0;
+            font-size:15px;
+        }
+        .rank-item:last-child {
+            border-bottom:none;
+        }
+        .medal-gold {color:#ffb800;}
+        .medal-silver {color:#b8b8b8;}
+        .medal-bronze {color:#cd7f32;}
+        .reset-btn {
+            margin-top:12px;
+            width:100%;
+            padding:10px;
+            border:none;
+            background:#555;
+            color:#fff;
+            border-radius:8px;
+            cursor:pointer;
+        }
+        .reset-timer-btn{
+            margin-top:8px;
+            width:100%;
+            padding:8px;
+            border:1px solid #ffb800;
+            background:#fff;
+            color:#ff9900;
+            border-radius:8px;
+            cursor:pointer;
+        }
+        .video-box {
+            position:absolute;
+            inset:0;
+            background:rgba(0,0,0,0.65);
+            display:none;
+            align-items:center;
+            justify-content:center;
+            flex-direction:column;
+            gap:16px;
+            color:white;
+            font-size:24px;
+            border-radius:16px;
+        }
+        .video-box button {
+            padding:14px 28px;
+            border-radius:99px;
+            border:none;
+            background:#ffd343;
+            font-weight:bold;
+            cursor:pointer;
+        }
+        #celeVideo {
+            width:80%;
+            border-radius:10px;
+        }
+        .gada-text {
+            position:absolute;
+            font-size:32px;
+            color:#ffcc00;
+            font-weight:bold;
+            text-shadow: 2px 2px #ff9900;
+            pointer-events:none;
+            animation: floatUp 1s ease-out forwards;
+        }
+        @keyframes floatUp {
+            0%{opacity:1;transform:translateY(0) scale(1)}
+            100%{opacity:0;transform:translateY(-80px) scale(1.3)}
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-left">
+                <div class="egg-icon">🥚</div>
+                <div class="header-title">
+                    <h1>蛋小黄的拼图大挑战</h1>
+                    <p>点开始计时 → 输入名字 → 提交，帮蛋小黄拼好这张大拼图</p>
+                </div>
+            </div>
+            <div class="header-right">
+                已完成 <span id="doneCount">0</span> / 60 人
+            </div>
+        </div>
+        <div class="main-wrap">
+            <div class="puzzle-card" style="position:relative;">
+                <div class="puzzle-top-desc">集体拼图 &nbsp;&nbsp;每人提交后解锁1块拼图</div>
+                <!-- 外层容器承载整张蛋仔图 -->
+                <div class="puzzle-wrap">
+                    <div class="puzzle-grid" id="puzzleGrid"></div>
+                </div>
+                <div class="video-box" id="videoBox">
+                    <div>🎉全班闯关成功！</div>
+                    <button id="playVideoBtn">播放蛋小黄祝贺视频</button>
+                    <video id="celeVideo" style="display:none" controls></video>
+                </div>
+                <div class="progress-line">
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" id="progressFill"></div>
+                    </div>
+                    <div class="progress-text">拼图进度 <span id="progNum">0</span> / 60</div>
+                </div>
+            </div>
+            <div class="right-col">
+                <div class="panel-card">
+                    <div class="panel-title">我的闯关计时</div>
+                    <div class="timer-num" id="timer">0.0</div>
+                    <input type="text" class="input-name" id="nameInput" placeholder="输入你的名字">
+                    <button class="btn-start" id="startBtn">开始计时</button>
+                    <button class="btn-submit" id="submitBtn" disabled>提交并解锁拼图</button>
+                    <button class="reset-timer-btn" id="resetTimerBtn">重置本次计时</button>
+                    <div class="tip-red">提交服务暂未连接，请确认从课堂链接打开本页。</div>
+                </div>
+                <div class="panel-card">
+                    <div style="display:flex;justify-content:space-between;">
+                        <div class="panel-title">实时排行榜</div>
+                        <div style="font-size:13px;color:#888;">按完成用时排序</div>
+                    </div>
+                    <div id="rankWrap">
+                        <div class="rank-empty">还没有人提交，<br>点击右侧【开始计时】成为第一位闯关者。</div>
+                    </div>
+                </div>
+                <button class="reset-btn" id="resetAll">老师重置全部</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const totalPuzzle = 60;
+        const videoSrc = "";
+        let successList = JSON.parse(localStorage.getItem("eggSuccess")) || [];
+        let recordTime = JSON.parse(localStorage.getItem("eggTime")) || {};
+        let timerStart = null;
+        let timerRun = false;
+        let timerInterval = null;
+
+        const timerDom = document.getElementById("timer");
+        const puzzleGrid = document.getElementById("puzzleGrid");
+        const videoBox = document.getElementById("videoBox");
+        const celeVideo = document.getElementById("celeVideo");
+        const progressFill = document.getElementById("progressFill");
+        const progNum = document.getElementById("progNum");
+        const doneCount = document.getElementById("doneCount");
+        const rankWrap = document.getElementById("rankWrap");
+        const startBtn = document.getElementById("startBtn");
+        const submitBtn = document.getElementById("submitBtn");
+        const resetTimerBtn = document.getElementById("resetTimerBtn");
+
+        // 嘎哒动画
+        function showGada(){
+            const wrap = document.querySelector(".puzzle-card");
+            const text = document.createElement("div");
+            text.className = "gada-text";
+            text.innerText = "嘎哒嘎哒✨";
+            text.style.left = "45%";
+            text.style.top = "40%";
+            wrap.appendChild(text);
+            setTimeout(()=>text.remove(),1000);
+        }
+
+        function render(){
+            puzzleGrid.innerHTML = "";
+            for(let i=0;i<totalPuzzle;i++){
+                const div = document.createElement("div");
+                div.className = "puzzle-item";
+                if(i < successList.length) div.classList.add("unlock");
+                puzzleGrid.appendChild(div);
+            }
+            //进度
+            const rate = successList.length / totalPuzzle * 100;
+            progressFill.style.width = rate + "%";
+            progNum.innerText = successList.length;
+            doneCount.innerText = successList.length;
+            //通关视频
+            if(successList.length >= totalPuzzle){
+                videoBox.style.display = "flex";
+                celeVideo.src = videoSrc;
+            }else{
+                videoBox.style.display = "none";
+            }
+            //排行榜
+            const arr = Object.entries(recordTime).map(([n,t])=>({name:n,time:t}));
+            arr.sort((a,b)=>a.time - b.time);
+            if(arr.length === 0){
+                rankWrap.innerHTML = `<div class="rank-empty">还没有人提交，<br>点击右侧【开始计时】成为第一位闯关者。</div>`;
+            }else{
+                let html = "";
+                arr.forEach((item,idx)=>{
+                    let medal = "";
+                    if(idx===0) medal = '<span class="medal-gold">🥇</span>';
+                    else if(idx===1) medal = '<span class="medal-silver">🥈</span>';
+                    else if(idx===2) medal = '<span class="medal-bronze">🥉</span>';
+                    html += `<div class="rank-item">${medal}${idx+1}. ${item.name}｜${item.time.toFixed(1)}秒</div>`
+                })
+                rankWrap.innerHTML = html;
+            }
+        }
+
+        //开始计时
+        startBtn.onclick = ()=>{
+            if(timerRun) return;
+            timerStart = Date.now();
+            timerRun = true;
+            startBtn.disabled = true;
+            submitBtn.disabled = false;
+            timerInterval = setInterval(()=>{
+                const s = (Date.now()-timerStart)/1000;
+                timerDom.innerText = s.toFixed(1);
+            },50)
+        }
+
+        //重置本次计时（不清除拼图和排名）
+        resetTimerBtn.onclick = ()=>{
+            clearInterval(timerInterval);
+            timerRun = false;
+            timerStart = null;
+            timerDom.innerText = "0.0";
+            startBtn.disabled = false;
+            submitBtn.disabled = true;
+        }
+
+        // 提交
+        submitBtn.onclick = ()=>{
+            const inputName = document.getElementById("nameInput").value.trim();
+            if(!timerRun){
+                alert("请先开始计时！");
+                return;
+            }
+            if(!inputName){
+                alert("名字不能为空！");
+                return;
+            }
+            if(successList.includes(inputName)){
+                alert("这位同学已经闯关完成啦！");
+                return;
+            }
+            clearInterval(timerInterval);
+            timerRun = false;
+            const cost = (Date.now()-timerStart)/1000;
+            successList.push(inputName);
+            recordTime[inputName] = cost;
+            localStorage.setItem("eggSuccess",JSON.stringify(successList));
+            localStorage.setItem("eggTime",JSON.stringify(recordTime));
+            showGada();
+            render();
+            document.getElementById("nameInput").value = "";
+            timerDom.innerText = "0.0";
+            startBtn.disabled = false;
+            submitBtn.disabled = true;
+        }
+        //播放视频
+        document.getElementById("playVideoBtn").onclick = ()=>{
+            celeVideo.style.display="block";
+            celeVideo.play();
+        }
+        //重置全部
+        document.getElementById("resetAll").onclick = ()=>{
+            if(!confirm("确定清空所有拼图、排名数据？")) return;
+            localStorage.removeItem("eggSuccess");
+            localStorage.removeItem("eggTime");
+            successList = [];
+            recordTime = {};
+            clearInterval(timerInterval);
+            timerRun = false;
+            timerDom.innerText = "0.0";
+            document.getElementById("nameInput").value = "";
+            startBtn.disabled = false;
+            submitBtn.disabled = true;
+            render();
+        }
+        render();
+    </script>
+</body>
+</html>
+<!-- （注：内容由AI生成） -->
